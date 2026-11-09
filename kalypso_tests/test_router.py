@@ -208,6 +208,7 @@ def test_call_scope_wraps_each_call_with_its_cost():
                 self.cost = cost
                 assert call.prompt == "big"
                 assert call.predicted_cached_tokens is None
+                assert call.on_first_token is None
 
             def __enter__(self):
                 events.append(("enter", self.cost))
@@ -273,6 +274,45 @@ def test_row_affinity_policy_is_sticky():
     assert policy.make_policy("row_affinity").sticky is True
     assert policy.make_policy("round_robin").sticky is False
     assert policy.make_policy("least_outstanding").sticky is False
+
+
+@pytest.mark.parametrize("outcome", ["token", "error", "cancel"])
+def test_lmetric_first_token_drains_once_and_finish_cleans_up(outcome):
+    async def go():
+        calls, prefilled = [], []
+
+        class Policy(policy.LMetricPolicy):
+            def on_prefill_done(self, worker, pool, task=None):
+                prefilled.append(task)
+                super().on_prefill_done(worker, pool, task)
+
+        pol = Policy()
+        r, _ = make(pol=pol)
+        r.tokens_fn = lambda prompt: [1, 2, 3]
+        r.call_scope = lambda cost, call: calls.append(call) or router_mod.contextlib.nullcontext()
+
+        async def execute(**kwargs):
+            assert pol.pending_prefill["w0"] == 3
+            if outcome == "error":
+                raise RuntimeError("before first token")
+            if outcome == "cancel":
+                raise asyncio.CancelledError()
+            calls[0].on_first_token()
+            calls[0].on_first_token()  # a repeat must not drain twice
+            assert prefilled == calls * 2
+            assert pol.pending_prefill["w0"] == 0
+            assert r.inflight["w0"] == 1  # decode still holds the reservation
+            return NS(text="done")
+
+        r.workers[0].executor.execute = execute
+        if outcome == "token":
+            assert (await r.execute(None, "p", 8)).text == "done"
+        else:
+            with pytest.raises(RuntimeError if outcome == "error" else asyncio.CancelledError):
+                await r.execute(None, "p", 8)
+        assert pol.pending_prefill["w0"] == 0
+        assert r.inflight["w0"] == r.used["w0"] == 0
+    asyncio.run(go())
 
 
 if __name__ == "__main__":

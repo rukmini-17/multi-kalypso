@@ -6,6 +6,9 @@ CallRouter is an executor (same execute/complete/chatcomplete interface as
 VLLMExecutor). For every call it asks the policy for the worker order, reserves
 the call's estimated KV bytes on the first worker with room, and waits if none
 has room. An idle worker always accepts, so an oversized call still progresses.
+Only policies with streams=True (LMetric) give calls a first-token hook,
+which drains queued prefill once.
+The reservation and unfinished-call count remain held until the call ends.
 """
 import asyncio
 import contextlib
@@ -16,6 +19,8 @@ class Call:
         self.prompt = prompt
         self.tokens = None
         self.predicted_cached_tokens = None
+        self.on_first_token = None
+        self.lmetric_scores = None
 
 
 class CallRouter:
@@ -69,6 +74,8 @@ class CallRouter:
                 await self._cond.wait()
                 w = self._try_reserve(budget, call)
         try:
+            if self.policy.streams:  # the executor fires this once, at the first chunk
+                call.on_first_token = lambda: self.policy.on_prefill_done(w, self, call)
             scope = self.call_scope(budget, call) if self.call_scope else contextlib.nullcontext()
             with scope:
                 return await getattr(w.executor, method)(
