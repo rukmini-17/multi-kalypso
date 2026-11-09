@@ -11,12 +11,20 @@ import asyncio
 import contextlib
 
 
+class Call:
+    def __init__(self, prompt):
+        self.prompt = prompt
+        self.tokens = None
+        self.predicted_cached_tokens = None
+
+
 class CallRouter:
-    def __init__(self, pool, policy, budget_fn, call_scope=None):
+    def __init__(self, pool, policy, budget_fn, call_scope=None, tokens_fn=None):
         self.policy = policy
         self.budget_fn = budget_fn  # (prompt, max_tokens) -> bytes
-        # Optional: call_scope(cost) returns a context manager that wraps each
-        # call, so the caller can tag it (server.py uses it to log est_cost).
+        self.tokens_fn = tokens_fn
+        self.pool = pool
+        # Optional: call_scope(cost, call) wraps the executor with request metadata.
         self.call_scope = call_scope
         self.workers = list(pool.workers)
         self.capacity = {w.name: pool.manager(w).capacity() for w in self.workers}
@@ -32,26 +40,36 @@ class CallRouter:
     def cost(self, w):
         return self.used[w.name]  # reserved bytes, which is what cost_aware ranks by
 
-    def _try_reserve(self, budget):
-        for w in self.policy.rank(self, None):
+    def prompt_tokens(self, call):
+        if call.tokens is None:
+            call.tokens = self.tokens_fn(call.prompt)
+        return call.tokens
+
+    def kv_tokens(self, w):
+        return self.capacity[w.name] // self.pool.manager(w).bytes_per_token
+
+    def _try_reserve(self, budget, call):
+        for w in self.policy.rank(self, call):
             n = w.name
             if self.inflight[n] == 0 or self.used[n] + budget <= self.capacity[n]:
+                # Notify the policy first: if it raises, nothing is reserved yet.
+                self.policy.on_assigned(w, self, call)
                 self.used[n] += budget
                 self.inflight[n] += 1
                 self.calls[n] += 1
-                self.policy.on_assigned(w, self)
                 return w
         return None
 
     async def _route(self, method, raw_request, prompt, max_tokens, pin, priority, **extra):
         budget = self.budget_fn(prompt, max_tokens)
+        call = Call(prompt)
         async with self._cond:
-            w = self._try_reserve(budget)
+            w = self._try_reserve(budget, call)
             while w is None:
                 await self._cond.wait()
-                w = self._try_reserve(budget)
-        scope = self.call_scope(budget) if self.call_scope else contextlib.nullcontext()
+                w = self._try_reserve(budget, call)
         try:
+            scope = self.call_scope(budget, call) if self.call_scope else contextlib.nullcontext()
             with scope:
                 return await getattr(w.executor, method)(
                     raw_request=raw_request, prompt=prompt, max_tokens=max_tokens,
@@ -61,6 +79,7 @@ class CallRouter:
             async with self._cond:
                 self.used[w.name] -= budget
                 self.inflight[w.name] -= 1
+                self.policy.on_finished(w, self, call)
                 self._cond.notify_all()
 
     async def execute(self, raw_request, prompt, max_tokens, pin=False, priority=0, determinism=None):

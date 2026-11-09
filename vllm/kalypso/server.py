@@ -113,7 +113,7 @@ def build_app(args) -> FastAPI:
         router = CallRouter(
             pool, RoundRobinPolicy() if policy.sticky else policy, budget_fn,
             # request_meta() replaces the dict, so merge in the current fields.
-            call_scope=lambda cost: request_meta(**current_request_meta(), est_cost=cost),
+            call_scope=lambda cost, call: request_meta(**current_request_meta(), est_cost=cost),
         )
         if policy.sticky:
             # row_affinity: admit() places each row once; its later calls stay there.

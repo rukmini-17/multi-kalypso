@@ -3,6 +3,8 @@ import importlib.util
 import pathlib
 from types import SimpleNamespace as NS
 
+import pytest
+
 _root = pathlib.Path(__file__).resolve().parents[1] / "vllm/kalypso/workers"
 
 
@@ -35,7 +37,7 @@ class FakeExec:
 class FakeWorker:
     def __init__(self, name, executor, cap):
         self.name, self.executor = name, executor
-        self.manager = NS(capacity=lambda: cap)
+        self.manager = NS(capacity=lambda: cap, bytes_per_token=2)
 
 
 class FakePool:
@@ -202,8 +204,10 @@ def test_call_scope_wraps_each_call_with_its_cost():
         events = []
 
         class Scope:
-            def __init__(self, cost):
+            def __init__(self, cost, call):
                 self.cost = cost
+                assert call.prompt == "big"
+                assert call.predicted_cached_tokens is None
 
             def __enter__(self):
                 events.append(("enter", self.cost))
@@ -224,6 +228,45 @@ def test_call_scope_wraps_each_call_with_its_cost():
         assert events == [("enter", 600), ("call", None), ("exit", 600)]
     asyncio.run(go())
 
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_policy_receives_same_call_through_completion_or_error(fail):
+    async def go():
+        events, calls, tokenized = [], [], []
+
+        class Policy(policy.LeastOutstandingPolicy):
+            def rank(self, pool, task=None):
+                assert pool._cond.locked()
+                calls.append(task)
+                events.append(("rank", task.prompt))
+                assert pool.prompt_tokens(task) == [11, 22, 33]
+                assert pool.prompt_tokens(task) == [11, 22, 33]
+                return super().rank(pool, task)
+
+            def on_assigned(self, worker, pool, task=None):
+                assert pool._cond.locked()
+                calls.append(task)
+                events.append(("assigned", worker.name))
+
+            def on_finished(self, worker, pool, task=None):
+                assert pool._cond.locked()
+                calls.append(task)
+                events.append(("finished", worker.name))
+
+        r, log = make(pol=Policy(), cap=101)
+        r.tokens_fn = lambda prompt: tokenized.append(prompt) or [11, 22, 33]
+        r.workers[0].executor.fail = fail
+        if fail:
+            with pytest.raises(RuntimeError, match="boom"):
+                await r.execute(None, "hello", 8)
+        else:
+            assert (await r.execute(None, "hello", 8)).text == "x"
+        assert events == [("rank", "hello"), ("assigned", "w0"), ("finished", "w0")]
+        assert all(call is calls[0] for call in calls)
+        assert tokenized == ["hello"] and log == ["w0"]
+        assert r.kv_tokens(r.workers[0]) == 50
+        assert r.inflight == {"w0": 0, "w1": 0} and r.used == {"w0": 0, "w1": 0}
+    asyncio.run(go())
 
 
 def test_row_affinity_policy_is_sticky():

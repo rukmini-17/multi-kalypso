@@ -10,6 +10,10 @@ The pool is expected to provide:
     pool.workers         ordered list of workers
     pool.outstanding(w)  number of admitted, unfinished tasks on worker w
     pool.cost(w)         reserved KV bytes on worker w (only cost_aware uses it)
+
+Per-call routing (CallRouter) passes a call object as `task` to rank() and
+on_assigned(), and again to on_finished() when the call ends. Row-level
+admit() passes the row task to rank() and nothing to on_assigned().
 """
 
 
@@ -27,11 +31,14 @@ class RoundRobinPolicy:
         start = self.next % len(ws)
         return ws[start:] + ws[:start]
 
-    def on_assigned(self, worker, pool):
+    def on_assigned(self, worker, pool, task=None):
         # Advance from the worker that actually accepted the row, so a full
         # worker that was skipped does not cause the next row to land on the
         # worker that just took one.
         self.next = (pool.workers.index(worker) + 1) % len(pool.workers)
+
+    def on_finished(self, worker, pool, task=None):
+        pass
 
 
 class LeastOutstandingPolicy:
@@ -43,8 +50,11 @@ class LeastOutstandingPolicy:
         # Ties break by worker index so the result is deterministic.
         return sorted(ws, key=lambda w: (pool.outstanding(w), ws.index(w)))
 
-    def on_assigned(self, worker, pool):
+    def on_assigned(self, worker, pool, task=None):
         pass  # stateless: the load figure comes from the pool
+
+    def on_finished(self, worker, pool, task=None):
+        pass
 
 
 class CostAwarePolicy:
@@ -56,8 +66,11 @@ class CostAwarePolicy:
         # Lowest reserved bytes first. Ties break by worker index so runs are reproducible.
         return sorted(ws, key=lambda w: (pool.cost(w), ws.index(w)))
 
-    def on_assigned(self, worker, pool):
+    def on_assigned(self, worker, pool, task=None):
         pass  # stateless: the cost figure comes from the pool
+
+    def on_finished(self, worker, pool, task=None):
+        pass
 
 
 class RowAffinityPolicy(RoundRobinPolicy):
