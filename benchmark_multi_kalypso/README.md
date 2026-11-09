@@ -36,6 +36,7 @@ SIGTERM and SIGHUP interrupt the runner so its cleanup blocks stop the server pr
 After the first interrupt, further SIGTERM, SIGHUP and SIGINT signals are ignored until cleanup completes.
 The command exits nonzero for failed runs and retains their logs and result rows.
 Policies missing from Kalypso's `POLICIES` registry are not attempted and have status `skipped_policy`.
+The `lmetric` policy (prefix-cache and load aware) runs from `configs/m3_lmetric.yaml`; `configs/lmetric_smoke.yaml` is a 10-row, 2-worker check.
 If the workers fail to start, the command fails before writing any result rows.
 Use a fresh output directory for retries because recorder files append.
 

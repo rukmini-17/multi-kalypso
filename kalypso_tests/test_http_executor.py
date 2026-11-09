@@ -95,6 +95,8 @@ class FakeWorker:
         await asyncio.sleep(self.delay_s)
         if body["prompt"] == "boom":
             return web.Response(status=500, text="engine exploded")
+        if body["stream"]:
+            return await self.stream(req, "yes", {"prompt_tokens": 7, "completion_tokens": 2})
         return web.json_response({
             "id": self._next_id(),
             "choices": [{"text": "yes", "finish_reason": "stop"}],
@@ -105,11 +107,31 @@ class FakeWorker:
         body = await req.json()
         self.posts.append(body)
         await asyncio.sleep(self.delay_s)
+        if body["stream"]:
+            return await self.stream(req, "hello", {"prompt_tokens": 11, "completion_tokens": 3})
         return web.json_response({
             "id": self._next_id(),
             "choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}],
             "usage": {"prompt_tokens": 11, "completion_tokens": 3},
         })
+
+    async def stream(self, req, text, usage):
+        resp = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
+        await resp.prepare(req)
+        chat = req.path.endswith("/chat/completions")
+        choices = ([{"delta": {"role": "assistant"}}] if chat else [])
+        choices += [{"delta": {"content": part}} if chat else {"text": part}
+                    for part in (text[:1], text[1:])]
+        choices[-1]["finish_reason"] = "stop"
+        rid = self._next_id()
+        for i, choice in enumerate(choices):
+            chunk = {"id": rid, "choices": [choice]}
+            await resp.write(("data: " + json.dumps(chunk) + "\n\n").encode())
+            if i == 0 and hasattr(self, "first_chunk_seen"):
+                await asyncio.wait_for(self.first_chunk_seen.wait(), 2)
+        await resp.write(("data: " + json.dumps({"id": rid, "choices": [], "usage": usage})
+                          + "\n\ndata: [DONE]\n\n").encode())
+        return resp
 
     async def metrics(self, req):
         return web.Response(text=METRICS)
@@ -163,6 +185,7 @@ def test_completion_and_chat_roundtrip_with_records(
         # Defaults match VLLMExecutor; environment overrides apply to both APIs.
         assert fw.posts[0]["temperature"] == 0.0 and fw.posts[0]["seed"] == 42
         for post in fw.posts:
+            assert post["stream"] is False and "stream_options" not in post
             assert (post["frequency_penalty"], post["repetition_penalty"]) == expected
             assert type(post["frequency_penalty"]) is float
             assert type(post["repetition_penalty"]) is float
@@ -178,19 +201,62 @@ def test_completion_and_chat_roundtrip_with_records(
         assert a["kind"] == "completion" and b["kind"] == "chat"
         assert b["operator"] is None  # no metadata set for the second call
         assert a["submit_t"] <= a["finish_t"] and a["start_t"] is None
+        assert a["first_token_t"] is None and b["first_token_t"] is None
 
     run(go())
 
 
-def test_error_is_raised_and_recorded():
+@pytest.mark.parametrize("chat", [False, True])
+def test_stream_rebuilds_reply_and_records_first_token(chat):
+    async def go():
+        fw, rec = FakeWorker(), instr.RequestRecorder()
+        await fw.start()
+        fw._next_id = lambda: "cmpl-example"
+        fw.first_chunk_seen = asyncio.Event()
+        ex = http.HttpVLLMExecutor(fw.url, "m", recorder=rec)
+        hooks = []
+
+        def first_token():
+            hooks.append(rec.now())
+            fw.first_chunk_seen.set()  # server cannot finish until this fires
+
+        prompt = [{"role": "user", "content": "hi"}] if chat else "is it true?"
+        scores = {"w0": [3, 7, 1], "w1": [0, 7, 0]}
+        try:
+            plain = await ex.execute(NS(), prompt, 8)
+            with instr.request_meta(on_first_token=first_token,
+                                    lmetric_scores=scores):
+                streamed = await ex.execute(NS(), prompt, 8)
+        finally:
+            await ex.close()
+            await fw.stop()
+        assert (streamed.text, streamed.request_id, streamed.finish_reason) == (
+            "hello" if chat else "yes", "cmpl-example", "stop")
+        assert (streamed.text, streamed.request_id, streamed.finish_reason) == (
+            plain.text, plain.request_id, plain.finish_reason)
+        a, b = rec.rows("request")
+        assert (b["prompt_tokens"], b["completion_tokens"]) == (
+            a["prompt_tokens"], a["completion_tokens"])
+        assert len(hooks) == 1
+        assert b["submit_t"] <= b["first_token_t"] <= hooks[0] <= b["finish_t"]
+        assert b["lmetric_scores"] == scores
+        assert fw.posts[1]["stream"] is True
+        assert fw.posts[1]["stream_options"] == {"include_usage": True}
+    run(go())
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_error_is_raised_and_recorded(stream):
     async def go():
         fw = FakeWorker()
         await fw.start()
         rec = instr.RequestRecorder()
         ex = http.HttpVLLMExecutor(fw.url, "m", name="w0", recorder=rec)
+        hooks = []
         try:
             try:
-                await ex.execute(raw_request=NS(), prompt="boom", max_tokens=4)
+                with instr.request_meta(on_first_token=(lambda: hooks.append(1)) if stream else None):
+                    await ex.execute(raw_request=NS(), prompt="boom", max_tokens=4)
                 raised = False
             except http.WorkerRequestError:
                 raised = True
@@ -200,6 +266,7 @@ def test_error_is_raised_and_recorded():
         assert raised
         (row,) = rec.rows("request")
         assert row["status"] == "error" and "500" in row["error"]
+        assert row["first_token_t"] is None and hooks == []
 
     run(go())
 
@@ -238,13 +305,15 @@ def test_timeout_reports_worker_elapsed_and_bounded_prompt(chat):
     run(go())
 
 
-def test_disconnect_retries_once_and_records_one_success(monkeypatch):
+@pytest.mark.parametrize("stream", [False, True])
+def test_disconnect_retries_once_and_records_one_success(monkeypatch, stream):
     async def go():
         fw = FakeWorker()
         await fw.start()
         rec = instr.RequestRecorder()
         ex = http.HttpVLLMExecutor(fw.url, "m", recorder=rec)
         attempts = 0
+        hooks = []
         try:
             session = await ex._get_session()
             post = session.post
@@ -257,7 +326,8 @@ def test_disconnect_retries_once_and_records_one_success(monkeypatch):
                 return post(*args, **kwargs)
 
             monkeypatch.setattr(session, "post", disconnect_once)
-            result = await ex.complete(raw_request=NS(), prompt="is it true?", max_tokens=8)
+            with instr.request_meta(on_first_token=(lambda: hooks.append(1)) if stream else None):
+                result = await ex.complete(raw_request=NS(), prompt="is it true?", max_tokens=8)
         finally:
             await ex.close()
             await fw.stop()
@@ -265,6 +335,7 @@ def test_disconnect_retries_once_and_records_one_success(monkeypatch):
         assert attempts == 2
         (row,) = rec.rows("request")
         assert row["status"] == "ok"
+        assert hooks == ([1] if stream else [])
 
     run(go())
 
