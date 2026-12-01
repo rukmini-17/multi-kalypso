@@ -63,7 +63,7 @@ class HttpVLLMExecutor(LLMExecutor):
             await self._session.close()
             self._session = None
 
-    async def _post(self, path: str, payload: dict) -> dict:
+    async def _post(self, path: str, payload: dict, on_first_token=None) -> dict:
         import aiohttp
 
         submit_t = time.monotonic()
@@ -73,12 +73,14 @@ class HttpVLLMExecutor(LLMExecutor):
             for attempt in range(2):
                 try:
                     async with session.post(url, json=payload) as resp:
-                        body = await resp.text()
                         if resp.status >= 300:
+                            body = await resp.text()
                             raise WorkerRequestError(
                                 f"{self.name} {path} -> HTTP {resp.status}: {body[:300]}"
                             )
-                        return json.loads(body)
+                        if on_first_token is not None:
+                            return await self._read_stream(resp, on_first_token)
+                        return json.loads(await resp.text())
                 except aiohttp.ServerDisconnectedError:
                     if attempt == 1:
                         raise
@@ -94,6 +96,33 @@ class HttpVLLMExecutor(LLMExecutor):
                 f"{self.name} {url} failed after {elapsed:.3f}s: {exc!r}; "
                 f"prompt={excerpt!r}"
             ) from exc
+
+    async def _read_stream(self, resp, on_first_token):
+        parts, request_id, finish_reason, usage = [], None, None, None
+        async for line in resp.content:
+            if not line.startswith(b"data:"):
+                continue
+            data = line[5:].strip()
+            if data == b"[DONE]":
+                if request_id is None or finish_reason is None:
+                    raise WorkerRequestError(f"{self.name}: incomplete streamed reply")
+                text = "".join(parts)
+                return {"id": request_id, "usage": usage, "choices": [{
+                    "text": text, "message": {"content": text},
+                    "finish_reason": finish_reason}]}
+            chunk = json.loads(data)
+            if "error" in chunk:
+                raise WorkerRequestError(f"{self.name}: {str(chunk['error'])[:300]}")
+            on_first_token()
+            request_id = chunk.get("id", request_id)
+            if chunk.get("usage") is not None:
+                usage = chunk["usage"]
+            if chunk.get("choices"):
+                choice = chunk["choices"][0]
+                parts.append(choice.get("text") or choice.get("delta", {}).get("content") or "")
+                if choice.get("finish_reason") is not None:
+                    finish_reason = choice["finish_reason"]
+        raise WorkerRequestError(f"{self.name}: stream ended before [DONE]")
 
     # -- payloads (default sampling settings match VLLMExecutor) ------------
     def _payload(self, key: str, prompt, max_tokens: int, priority: int):
@@ -133,9 +162,20 @@ class HttpVLLMExecutor(LLMExecutor):
         rec = self.recorder
         clock = rec.now if rec is not None else time.monotonic
         submit_t = clock()
+        first_token_t = None
+        hook = current_request_meta().get("on_first_token")
+
+        def on_first_token():
+            nonlocal first_token_t
+            if first_token_t is None:
+                first_token_t = clock()
+                hook()
+
+        if hook is not None:
+            payload.update(stream=True, stream_options={"include_usage": True})
         status, error, data, finish_reason = "ok", None, None, None
         try:
-            data = await self._post(path, payload)
+            data = await self._post(path, payload, on_first_token if hook is not None else None)
             choice = data["choices"][0]
             request_id = data["id"]
             text = choice["message"]["content"] if kind == "chat" else choice["text"]
@@ -161,11 +201,14 @@ class HttpVLLMExecutor(LLMExecutor):
                     position=meta.get("position"),
                     row_idx=meta.get("row_idx"),
                     est_cost=meta.get("est_cost"),  # reserved KV bytes; None unless routed by CallRouter
+                    predicted_cached_tokens=meta.get("predicted_cached_tokens"),  # lmetric only
+                    lmetric_scores=meta.get("lmetric_scores"),
                     kind=kind,
                     pin=pin,
                     priority=priority,
                     submit_t=submit_t,
                     start_t=None,  # see instrumentation.py docstring
+                    first_token_t=first_token_t,
                     finish_t=clock(),
                     prompt_tokens=usage.get("prompt_tokens"),
                     completion_tokens=usage.get("completion_tokens"),

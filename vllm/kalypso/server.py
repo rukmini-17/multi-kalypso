@@ -110,10 +110,23 @@ def build_app(args) -> FastAPI:
             max_tokens = min(max_tokens, HttpVLLMExecutor.MAX_TOKENS_CAP)
             return (manager.token_length(prompt) + max_tokens) * manager.bytes_per_token
 
+        def tokens_fn(prompt):
+            # Same token ids vLLM sees: the chat template for message lists.
+            tokenizer = KVMemoryManager.get_instance().tokenizer
+            if isinstance(prompt, str):
+                return list(tokenizer.encode(prompt))
+            return list(tokenizer.apply_chat_template(
+                prompt, tokenize=True, add_generation_prompt=True))
+
         router = CallRouter(
             pool, RoundRobinPolicy() if policy.sticky else policy, budget_fn,
             # request_meta() replaces the dict, so merge in the current fields.
-            call_scope=lambda cost: request_meta(**current_request_meta(), est_cost=cost),
+            call_scope=lambda cost, call: request_meta(
+                **current_request_meta(), est_cost=cost,
+                predicted_cached_tokens=call.predicted_cached_tokens,
+                on_first_token=call.on_first_token,
+                lmetric_scores=call.lmetric_scores),
+            tokens_fn=tokens_fn,
         )
         if policy.sticky:
             # row_affinity: admit() places each row once; its later calls stay there.

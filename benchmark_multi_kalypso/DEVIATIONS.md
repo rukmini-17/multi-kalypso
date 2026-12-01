@@ -27,6 +27,15 @@ Each entry says why it exists and what cleanup looks like.
 | `CartesianProduct` copies the left row's `idx` onto joined rows | `sem_ops/joins.py` | Joined rows defaulted to `idx=-1`, so ContractNLI calls after the join were logged without their contract | Keep; consider upstreaming |
 | `cost_aware` merged from unmerged PR #9 (`rukmini/cost-aware`) | merge commit on `samuel/experiment-sweep` | Needed in the sweep before #9 lands | Rebase onto `main` after #9 merges; drop the merge commit |
 
+## LMetric policy (`lmetric`)
+
+- The score is `P_token * (BS + 1)`; the `+1` keeps idle workers from all scoring 0, so they still compare cache hits.
+- Queued prefill drains at the first streamed chunk, or at finish if no chunk arrives.
+  Only lmetric streams; other policies keep non-streaming HTTP.
+- The shadow cache approximates vLLM's: fixed 16-token blocks, LRU bounded by the coordinator's KV capacity estimate, and output tokens are not inserted.
+- The paper's hotspot detector is not implemented.
+- The lmetric baselines are reused from earlier runs: fever and medec from run 20261102-114247 at 91e770ea7, contract_nli from run 20261102-154922 after the join row-index fix.
+
 ## Known issues left as is
 
 - With the penalties off, greedy decoding can loop on a phrase until the retry limit.

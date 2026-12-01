@@ -8,13 +8,19 @@ recorder was created, from time.monotonic):
 
 Request row fields:
   request_id, worker, operator, stage, position, row_idx, kind ("completion"|"chat"),
-  pin, priority, submit_t, start_t, finish_t, prompt_tokens,
+  pin, priority, submit_t, start_t, first_token_t, finish_t, prompt_tokens,
   completion_tokens, finish_reason, status ("ok"|"error"|"cancelled"), error,
-  est_cost (KV bytes reserved by the per-call router; null for row_affinity)
+  est_cost (KV bytes reserved by the per-call router; null for row_affinity),
+  predicted_cached_tokens (prompt tokens the lmetric policy expected to hit the worker's
+  prefix cache; null for other policies),
+  lmetric_scores (worker name -> [pending_prefill, uncached, bs] at rank time;
+  null for other policies)
 
 `start_t` is always null in v1: a non-streaming vLLM response does not say when
 the engine began running the request. Use the queue samples (waiting/running)
-to reason about queueing, or add streaming later to get a first-token time.
+to reason about queueing.
+`first_token_t` uses the recorder clock at the first streamed data chunk, including
+a role-only chat chunk; null if no chunk arrived or the call did not stream.
 
 No vllm imports here, so this file can be unit-tested without a GPU.
 """
