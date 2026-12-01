@@ -1,0 +1,54 @@
+{
+  "request_id": "6dceeeaae68a46abbbd4eafd77ab0025",
+  "model_name": "Qwen/Qwen2.5-7B-Instruct",
+  "data_path": "/__modal/volumes/vo-7hGjpVtYycANzICxhOqj3X/20261110-120255/n4/data/fever/input/input.csv",
+  "ops": [
+    {
+      "op": "sem_filter",
+      "args": {
+        "prompt": "Is this claim about a specific person, place or work? Reply with only true or false."
+      }
+    },
+    {
+      "op": "sem_map",
+      "args": {
+        "prompt": "Answer SUPPORTED or REFUTED from general knowledge, with a one-sentence reason."
+      }
+    },
+    {
+      "op": "sem_agg",
+      "args": {
+        "instruction": "Summarize the most common reasons claims were refuted."
+      }
+    }
+  ],
+  "blocking": false,
+  "num_output_rows": 1,
+  "latency_sec": 21.628,
+  "results": [
+    {
+      "idx": -1,
+      "worker": null,
+      "input_context": [
+        {
+          "role": "user",
+          "type": "text",
+          "content": "CONTEXT:\n  {\n    \"text\": - Incorrect specific details or facts\n- Misattributions in media or entertainment\n- Misattributed works to authors\n- Misattributed roles or achievements\n- Misidentification of individuals\n- Incorrect historical dates\n- Incorrect geographical information\n- Incorrect profession\n- Incorrect date or timeline\n- Incorrect event or claim\n  }\n"
+        }
+      ],
+      "right_input_context": [],
+      "outputs": [
+        {
+          "op": "<class 'vllm.kalypso.sem_ops.reducers.SemAgg'>",
+          "value": [
+            {
+              "role": "user",
+              "type": "text",
+              "content": "CONTEXT:\n  {\n    \"text\": - Incorrect specific details or facts\n- Misattributions in media or entertainment\n- Misattributed works to authors\n- Misattributed roles or achievements\n- Misidentification of individuals\n- Incorrect historical dates\n- Incorrect geographical information\n- Incorrect profession\n- Incorrect date or timeline\n- Incorrect event or claim\n  }\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

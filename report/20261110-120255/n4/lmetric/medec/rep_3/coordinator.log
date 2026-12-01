@@ -1,0 +1,61 @@
+INFO:     Started server process [1646]
+INFO:     Waiting for application startup.
+[WorkerPool] http://127.0.0.1:8100 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8103 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8101 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8102 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[Coordinator] 4 workers, model=Qwen/Qwen2.5-7B-Instruct, policy=lmetric, records=/__modal/volumes/vo-7hGjpVtYycANzICxhOqj3X/20261110-120255/n4/lmetric/medec/rep_3/requests.jsonl
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:36607 - "GET /v1/semantic/healthz HTTP/1.1" 200 OK
+[1] PIPELINE
+  (1) STAGE stage_id=1 behavior=TUPLE_INDEPENDENT ops=['SemFilter', 'SemMap', 'SemMap'] fanout=None
+[sched] 17:07:56 start task=100 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   0.0/22.6      1   299
+[sched] 17:07:59 finish task=100 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  17.4/22.6    299     0
+[sched] 17:08:00 finish task=142 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  16.9/22.6    288     0
+[sched] 17:08:01 finish task=179 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  16.5/22.6    280     0
+[sched] 17:08:02 finish task=211 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  15.8/22.6    262     0
+[sched] 17:08:03 finish task=243 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  15.1/22.6    249     0
+[sched] 17:08:05 finish task=283 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  14.4/22.6    237     0
+[sched] 17:08:06 finish task=316 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  13.7/22.6    223     0
+[sched] 17:08:07 finish task=337 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  12.8/22.6    208     0
+[sched] 17:08:08 finish task=377 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  12.1/22.6    196     0
+[sched] 17:08:14 finish task=202 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  11.7/22.6    189     0
+[sched] 17:08:15 finish task=335 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   4.9/22.6     80     0
+[sched] 17:08:16 finish task=365 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   1.0/22.6     17     0
+[sched] 17:08:18 finish task=359 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   0.1/22.6      1     0
+len(out)190
+[QueryProcessor] QUERY_KV_STATS {"decode_time_seconds": 766.8291759589983, "decode_tokens": 6851, "elapsed_seconds": 22.381537914999967, "inference_time_seconds": 1104.8913451399976, "kv_blocks_evicted": 0, "kv_eviction_metric_available": false, "llm_work_metrics_available": true, "preemptions": 0, "prefill_time_seconds": 338.0621691810006, "prefill_tokens_computed": 318548, "prefix_hit_fraction": 0.2980617524437432, "prefix_tokens_computed_on_miss": 318548, "prefix_tokens_queried": 453812, "prefix_tokens_reused": 135264, "prompt_tokens": 453812, "query_id": "query-bab00e6484274e708184e5b2125d767a", "scope": "process_delta"}
+INFO:     127.0.0.1:29349 - "POST /v1/semantic/query HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1646]

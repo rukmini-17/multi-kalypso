@@ -1,0 +1,537 @@
+INFO:     Started server process [1720]
+INFO:     Waiting for application startup.
+[WorkerPool] http://127.0.0.1:8103 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8100 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8101 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8102 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[Coordinator] 4 workers, model=Qwen/Qwen2.5-7B-Instruct, policy=lmetric, records=/__modal/volumes/vo-7hGjpVtYycANzICxhOqj3X/20261110-120255/n4/lmetric/contract_nli/rep_2/requests.jsonl
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:36529 - "GET /v1/semantic/healthz HTTP/1.1" 200 OK
+[1] PIPELINE
+  (1) STAGE stage_id=1 behavior=TUPLE_INDEPENDENT ops=['SemFilter'] fanout=CartesianProduct
+  (2) STAGE stage_id=2 behavior=TUPLE_INDEPENDENT ops=['SemFilter', 'SemMap'] fanout=None
+[sched] 17:11:12 rebalance
+stage  worker   used/cap GB inflt  wait
+    1       -   0.0/1.5       0   200
+    2       -   0.0/21.1      0     0
+[sched] 17:11:14 finish task=200 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -   1.2/1.5       8   191
+    2       -   0.0/21.1      0    17
+[sched] 17:11:15 start task=511 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   1.2/1.2       2   191  FULL
+    2       -  13.4/21.4    112     7
+[sched] 17:11:16 finish task=204 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -   1.2/2.3       1   191
+    2       -  14.2/20.3    118    17
+[sched] 17:11:17 finish task=440 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   3.7/3.8      26   165  FULL
+    2       -  18.7/18.9    135     0
+[sched] 17:11:19 finish task=438 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.4/6.6      48   143  FULL
+    2       -  15.9/16.0    118     0
+[sched] 17:11:20 finish task=475 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.5/10.5     82   109  FULL
+    2       -  12.0/12.1     85     0
+[sched] 17:11:21 finish task=519 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3     87   103  FULL
+    2       -  10.9/11.3     71     3  FULL
+[sched] 17:11:22 finish task=542 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.2     78   103  FULL
+    2       -  11.3/11.4     87   124  FULL
+[sched] 17:11:23 finish task=236 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.2     66   103  FULL
+    2       -  11.4/11.4     87   323  FULL
+[sched] 17:11:25 finish task=238 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.1/11.1     52   103  FULL
+    2       -  11.5/11.5    100   547  FULL
+[sched] 17:11:26 finish task=274 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.0/11.0     40   103  FULL
+    2       -  11.6/11.6    107   744  FULL
+[sched] 17:11:27 finish task=284 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.0/11.0     30   103  FULL
+    2       -  11.6/11.6    113   908  FULL
+[sched] 17:11:28 finish task=559 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.0/11.0     23   103  FULL
+    2       -  11.4/11.7    128  1010  FULL
+[sched] 17:11:29 start task=737 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.9/10.9     18   103  FULL
+    2       -   9.4/11.7    202  1005
+[sched] 17:11:30 start task=899 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.9/10.9     18   103  FULL
+    2       -  11.1/11.7    364   843  FULL
+[sched] 17:11:32 finish task=446 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.9/10.9     18   103  FULL
+    2       -  11.5/11.7    393   813  FULL
+[sched] 17:11:33 start task=1113 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.9/10.9     10   103  FULL
+    2       -  11.4/11.7    535   766  FULL
+[sched] 17:11:35 finish task=639 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.9/10.9     10   103  FULL
+    2       -  11.7/11.7    558   742  FULL
+[sched] 17:11:36 start task=1263 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.3/10.3      0   103  FULL
+    2       -   9.8/12.3    623   735
+[sched] 17:11:37 start task=1419 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.3/10.3      0   103  FULL
+    2       -  11.6/12.3    779   579  FULL
+[sched] 17:11:40 finish task=602 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.3/10.3      0   103  FULL
+    2       -  12.2/12.3    842   515  FULL
+[sched] 17:11:41 start task=1626 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.8/9.8       0   103  FULL
+    2       -  11.0/12.8    870   423
+[sched] 17:11:45 finish task=527 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.5/9.8       0   103  FULL
+    2       -  12.5/12.8   1017   275  FULL
+[sched] 17:11:47 finish task=986 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.1/9.1       0   103  FULL
+    2       -  13.5/13.5   1073   168  FULL
+[sched] 17:11:48 finish task=1822 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.1/9.1       0   103  FULL
+    2       -  13.5/13.5   1071   102  FULL
+[sched] 17:11:49 finish task=1818 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.1/9.1       0   103  FULL
+    2       -  13.5/13.5   1039    49  FULL
+[sched] 17:11:50 finish task=1839 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.1/9.1       0   103  FULL
+    2       -  13.4/13.5   1019    42  FULL
+[sched] 17:11:52 finish task=1922 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.1/9.1       0   103  FULL
+    2       -  13.5/13.5   1000    35  FULL
+[sched] 17:11:53 finish task=1934 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.1/9.1       0   103  FULL
+    2       -  13.5/13.5    989    16  FULL
+[sched] 17:11:54 finish task=1948 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.2/9.2       1   102  FULL
+    2       -  13.4/13.4    976     5  FULL
+[sched] 17:11:55 finish task=1563 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.6/9.7       5    98  FULL
+    2       -  12.9/12.9    950     5  FULL
+[sched] 17:11:56 finish task=298 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -   9.9/10.0      5    96  FULL
+    2       -  12.7/12.7    926    22  FULL
+[sched] 17:11:57 finish task=1536 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.1/10.3      8    93  FULL
+    2       -  12.3/12.3    916     6  FULL
+[sched] 17:11:58 start task=312 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -  10.7/10.7     13    87  FULL
+    2       -  11.9/11.9    893     6  FULL
+[sched] 17:11:59 finish task=1012 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.8/10.8     14    85  FULL
+    2       -  11.8/11.8    889     3  FULL
+[sched] 17:12:00 finish task=1519 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.8/10.8     11    85  FULL
+    2       -  11.8/11.8    904    24  FULL
+[sched] 17:12:01 finish task=1884 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.7/10.7      7    85  FULL
+    2       -  11.9/11.9    922     3  FULL
+[sched] 17:12:03 finish task=2008 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.1/11.2      9    81  FULL
+    2       -  11.4/11.4    883     3  FULL
+[sched] 17:12:04 finish task=1648 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3     10    80  FULL
+    2       -  11.0/11.3    853     0
+[sched] 17:12:05 finish task=1724 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3     11    78  FULL
+    2       -  10.6/11.3    818     0
+[sched] 17:12:06 finish task=1224 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3     10    77  FULL
+    2       -  10.4/11.3    801     0
+[sched] 17:12:07 finish task=752 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3     11    73  FULL
+    2       -   9.9/11.3    760     0
+[sched] 17:12:08 finish task=1258 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3     10    72  FULL
+    2       -   9.7/11.3    737     0
+[sched] 17:12:09 finish task=1284 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3     10    71  FULL
+    2       -   9.3/11.3    711     0
+[sched] 17:12:10 finish task=1347 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      8    70  FULL
+    2       -   9.2/11.3    706     0
+[sched] 17:12:11 finish task=1363 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      9    68  FULL
+    2       -   9.0/11.3    687     0
+[sched] 17:12:12 finish task=1757 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      9    67  FULL
+    2       -   8.6/11.3    660     0
+[sched] 17:12:14 finish task=2007 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      8    67  FULL
+    2       -   8.4/11.3    644     0
+[sched] 17:12:15 finish task=1468 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      7    67  FULL
+    2       -   8.2/11.3    631     0
+[sched] 17:12:16 finish task=1104 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      7    67  FULL
+    2       -   7.8/11.3    601     0
+[sem-map] retry-trigger stage=2 position=2 request_id=chatcmpl-9324c577d32ca307 pin_req_id=None from_max_tokens=53 to_max_tokens=1024 input_tokens=447
+[sched] 17:12:17 finish task=688 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      7    66  FULL
+    2       -   7.6/11.3    576     0
+[sched] 17:12:18 finish task=1094 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      6    65  FULL
+    2       -   7.1/11.3    541     0
+[sched] 17:12:19 finish task=320 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      5    65  FULL
+    2       -   6.9/11.3    524    17
+[sched] 17:12:20 finish task=2442 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      5    65  FULL
+    2       -   6.7/11.3    507     0
+[sched] 17:12:21 finish task=849 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      4    64  FULL
+    2       -   6.4/11.3    490     0
+[sched] 17:12:22 finish task=891 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.2      1    64  FULL
+    2       -   6.4/11.4    486     0
+[sched] 17:12:24 finish task=1364 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      1    61  FULL
+    2       -   5.7/11.3    423     0
+[sched] 17:12:25 finish task=907 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      0    61  FULL
+    2       -   5.4/11.3    399     0
+[sched] 17:12:26 finish task=928 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      0    61  FULL
+    2       -   5.2/11.3    382     0
+[sched] 17:12:27 finish task=309 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.1/11.3      0    61  FULL
+    2       -   5.5/11.3    416    17
+[sched] 17:12:28 start task=2674 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.0/11.0      0    61  FULL
+    2       -   5.8/11.6    437    14
+[sched] 17:12:29 finish task=1321 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.1/11.3      1    59  FULL
+    2       -   5.8/11.3    442     0
+[sched] 17:12:30 finish task=1657 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.9/11.3      0    59  FULL
+    2       -   5.9/11.3    437     0
+[sched] 17:12:31 finish task=689 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      0    58  FULL
+    2       -   5.7/11.3    425     0
+[sched] 17:12:32 start task=2745 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.1/11.1      0    58  FULL
+    2       -   5.8/11.5    423     0
+[sched] 17:12:33 start task=2762 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      1    56  FULL
+    2       -   5.7/11.3    419     5
+[sched] 17:12:34 finish task=302 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      0    55  FULL
+    2       -   5.4/11.3    405    17
+[sched] 17:12:35 start task=2829 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.7/10.7      0    55  FULL
+    2       -   5.6/11.9    399    15
+[sched] 17:12:36 finish task=1569 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      2    49  FULL
+    2       -   5.9/11.3    411     0
+[sched] 17:12:37 finish task=876 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      1    46  FULL
+    2       -   6.1/11.3    397     0
+[sched] 17:12:39 finish task=2224 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.2      0    44  FULL
+    2       -   6.7/11.4    435     0
+[sched] 17:12:40 start task=2990 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.2      0    43  FULL
+    2       -   7.0/11.4    437    16
+[sched] 17:12:41 finish task=346 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.2      0    43  FULL
+    2       -   8.0/11.4    499    17
+[sched] 17:12:42 finish task=2842 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.1/11.1      0    43  FULL
+    2       -   8.6/11.5    542     0
+[sched] 17:12:43 finish task=2815 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.1/11.1      0    43  FULL
+    2       -   9.4/11.5    599     0
+[sched] 17:12:44 start task=3277 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.7/10.7      0    43  FULL
+    2       -  10.4/11.9    636    30
+[sched] 17:12:45 finish task=774 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.6/10.6      0    43  FULL
+    2       -  10.9/12.0    667     0
+[sched] 17:12:46 finish task=2167 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.0/11.3      6    36  FULL
+    2       -  10.8/11.3    646     0
+[sched] 17:12:48 finish task=3320 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.0/11.3      6    36  FULL
+    2       -  10.5/11.3    617     0
+[sched] 17:12:49 finish task=3351 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      8    33  FULL
+    2       -  10.0/11.3    582     0
+[sched] 17:12:50 finish task=3288 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      8    28  FULL
+    2       -   9.2/11.3    528     0
+[sched] 17:12:51 finish task=3147 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3     13    18  FULL
+    2       -   8.3/11.3    480     0
+[sched] 17:12:52 finish task=3182 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3     12    15  FULL
+    2       -   8.3/11.3    484     0
+[sched] 17:12:53 start task=3470 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3     10    11  FULL
+    2       -   8.0/11.3    476    19
+[sched] 17:12:54 finish task=378 stage=1 deferred_release=True
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      8     8  FULL
+    2       -   8.4/11.3    508    17
+[sched] 17:12:55 finish task=2272 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      8     7  FULL
+    2       -   8.4/11.3    499     0
+[sched] 17:12:57 finish task=2906 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      7     7  FULL
+    2       -   9.2/11.3    501     0
+[sched] 17:12:58 finish task=2918 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.9/10.9      0     7  FULL
+    2       -   9.8/11.7    552     0
+[sched] 17:12:59 finish task=3207 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.3      0     4  FULL
+    2       -   9.5/11.3    544     0
+[sched] 17:13:00 finish task=2876 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.3/11.3      0     2  FULL
+    2       -   9.1/11.3    529     0
+[sched] 17:13:01 start task=3743 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.2/11.2      0     0
+    2       -   8.7/11.4    510    14
+[sched] 17:13:02 start task=3800 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  11.0/11.0      0     0
+    2       -   9.1/11.6    531    29
+[sched] 17:13:03 finish task=2731 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.8/11.0      0     0
+    2       -   8.8/11.6    527     0
+[sched] 17:13:04 start task=3869 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.4/10.4      0     0
+    2       -   8.6/12.2    516    13
+[sched] 17:13:05 finish task=3050 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -  10.0/10.4      0     0
+    2       -   8.3/12.2    504     0
+[sched] 17:13:06 finish task=3057 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.8/10.4      0     0
+    2       -   7.8/12.2    472     0
+[sched] 17:13:07 start task=3929 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.8/9.8       0     0
+    2       -   8.0/12.8    489     0
+[sched] 17:13:08 start task=3996 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.8/9.8       0     0
+    2       -   8.5/12.8    536     4
+[sched] 17:13:09 finish task=3369 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.6/9.8       0     0
+    2       -   8.9/12.8    567     0
+[sched] 17:13:10 finish task=3511 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.3/9.8       0     0
+    2       -   8.9/12.8    565     0
+[sched] 17:13:11 start task=4137 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   9.0/9.8       0     0
+    2       -   9.0/12.8    562    13
+[sched] 17:13:12 start task=4157 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   8.8/9.8       0     0
+    2       -   9.3/12.8    559    14
+[sched] 17:13:13 start task=4190 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   8.5/8.5       0     0
+    2       -  10.6/14.1    575    17
+[sched] 17:13:14 start task=4222 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   8.5/8.5       0     0
+    2       -  10.6/14.1    564    41
+[sched] 17:13:16 finish task=2414 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   8.4/8.5       0     0
+    2       -  11.8/14.1    604     0
+[sched] 17:13:17 finish task=3559 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   8.1/8.5       0     0
+    2       -  11.7/14.1    587     0
+[sched] 17:13:18 finish task=3561 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   7.9/8.5       0     0
+    2       -  11.2/14.1    572     0
+[sched] 17:13:19 finish task=3077 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   7.8/8.5       0     0
+    2       -  10.4/14.1    534     0
+[sched] 17:13:20 finish task=4303 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   7.4/8.5       0     0
+    2       -   9.9/14.1    509     0
+[sched] 17:13:21 finish task=4263 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   7.4/8.5       0     0
+    2       -   9.2/14.1    485     0
+[sched] 17:13:22 start task=4365 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   7.2/8.5       0     0
+    2       -   9.0/14.1    474     5
+[sched] 17:13:23 start task=4421 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   7.2/7.2       0     0
+    2       -   9.4/15.4    498     5
+[sched] 17:13:24 finish task=3821 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.9/6.9       0     0
+    2       -   8.7/15.7    441     0
+[sched] 17:13:26 finish task=3881 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.9/6.9       0     0
+    2       -   8.3/15.7    409     0
+[sched] 17:13:27 finish task=3914 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.9/6.9       0     0
+    2       -   8.0/15.7    385     0
+[sched] 17:13:28 finish task=4026 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.9/6.9       0     0
+    2       -   7.6/15.7    357     0
+[sched] 17:13:29 finish task=3476 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.7/6.8       0     0
+    2       -   7.1/15.8    327     0
+[sched] 17:13:30 finish task=3896 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.7/6.7       0     0
+    2       -   6.6/15.9    294     0
+[sched] 17:13:31 finish task=4117 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.6/6.6       0     0
+    2       -   5.9/16.0    254     0
+[sched] 17:13:32 finish task=4199 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.3/6.3       0     0
+    2       -   5.3/16.3    225     0
+[sched] 17:13:33 finish task=3919 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.2/6.2       0     0
+    2       -   5.0/16.4    213     0
+[sched] 17:13:34 finish task=4313 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   6.0/6.0       0     0
+    2       -   4.5/16.6    198     0
+[sched] 17:13:36 finish task=3815 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   5.7/5.7       0     0
+    2       -   4.1/16.9    179     0
+[sched] 17:13:37 finish task=4372 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   5.7/5.7       0     0
+    2       -   3.1/16.9    140     0
+[sched] 17:13:38 finish task=4416 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   4.9/4.9       0     0
+    2       -   2.2/17.8     98     0
+[sched] 17:13:39 finish task=4369 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   3.0/3.0       0     0
+    2       -   0.8/19.6     29     0
+[sched] 17:13:40 finish task=4208 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   0.8/0.9       0     0
+    2       -   0.1/21.7      4     0
+[sched] 17:13:41 finish task=3572 stage=2
+stage  worker   used/cap GB inflt  wait
+    1       -   0.0/0.4       0     0
+    2       -   0.0/22.2      0     0
+len(out)827
+[QueryProcessor] QUERY_KV_STATS {"decode_time_seconds": 11616.664703413033, "decode_tokens": 34995, "elapsed_seconds": 149.69945923799997, "inference_time_seconds": 14083.764283720993, "kv_blocks_evicted": 0, "kv_eviction_metric_available": false, "llm_work_metrics_available": true, "preemptions": 0, "prefill_time_seconds": 2467.099580307997, "prefill_tokens_computed": 2324884, "prefix_hit_fraction": 0.7436764866072275, "prefix_tokens_computed_on_miss": 2324884, "prefix_tokens_queried": 9070116, "prefix_tokens_reused": 6745232, "prompt_tokens": 9070116, "query_id": "query-18bbd5c99c05472d9899291bfd6dd71c", "scope": "process_delta"}
+INFO:     127.0.0.1:44135 - "POST /v1/semantic/query HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1720]

@@ -1,0 +1,54 @@
+{
+  "request_id": "36e260caebfb4e58bcd7c53b8523f277",
+  "model_name": "Qwen/Qwen2.5-7B-Instruct",
+  "data_path": "/__modal/volumes/vo-7hGjpVtYycANzICxhOqj3X/20261110-120255/n4/data/fever/input/input.csv",
+  "ops": [
+    {
+      "op": "sem_filter",
+      "args": {
+        "prompt": "Is this claim about a specific person, place or work? Reply with only true or false."
+      }
+    },
+    {
+      "op": "sem_map",
+      "args": {
+        "prompt": "Answer SUPPORTED or REFUTED from general knowledge, with a one-sentence reason."
+      }
+    },
+    {
+      "op": "sem_agg",
+      "args": {
+        "instruction": "Summarize the most common reasons claims were refuted."
+      }
+    }
+  ],
+  "blocking": false,
+  "num_output_rows": 1,
+  "latency_sec": 22.845,
+  "results": [
+    {
+      "idx": -1,
+      "worker": null,
+      "input_context": [
+        {
+          "role": "user",
+          "type": "text",
+          "content": "CONTEXT:\n  {\n    \"text\": - Incorrect historical facts\n- Misattributions\n- Misidentifications\n- Misrepresentations of professions\n- Misinterpretations of events\n- Incorrect historical events\n- Misattributions of works or roles\n- Misidentification of individuals' nationalities or places of origin\n- Misattributions of creative works to the wrong creators\n- Misinformation about individuals' educational or professional backgrounds\n- Not from the stated location\n- Did not perform the stated action or role\n- Not associated with the stated company or project\n- Did not receive the stated award or recognition\n- Not known for the stated activity or achievement\n- Historical inaccuracies\n- Contradictions with known facts\n- Location refutation\n- Ancestry refutation\n- Profession refutation\n- Birthplace refutation\n- Career refutation\n- Personal fact refutation\n  }\n"
+        }
+      ],
+      "right_input_context": [],
+      "outputs": [
+        {
+          "op": "<class 'vllm.kalypso.sem_ops.reducers.SemAgg'>",
+          "value": [
+            {
+              "role": "user",
+              "type": "text",
+              "content": "CONTEXT:\n  {\n    \"text\": - Incorrect historical facts\n- Misattributions\n- Misidentifications\n- Misrepresentations of professions\n- Misinterpretations of events\n- Incorrect historical events\n- Misattributions of works or roles\n- Misidentification of individuals' nationalities or places of origin\n- Misattributions of creative works to the wrong creators\n- Misinformation about individuals' educational or professional backgrounds\n- Not from the stated location\n- Did not perform the stated action or role\n- Not associated with the stated company or project\n- Did not receive the stated award or recognition\n- Not known for the stated activity or achievement\n- Historical inaccuracies\n- Contradictions with known facts\n- Location refutation\n- Ancestry refutation\n- Profession refutation\n- Birthplace refutation\n- Career refutation\n- Personal fact refutation\n  }\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

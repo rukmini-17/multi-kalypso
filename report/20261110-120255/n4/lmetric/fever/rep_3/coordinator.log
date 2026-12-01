@@ -1,0 +1,44 @@
+INFO:     Started server process [1535]
+INFO:     Waiting for application startup.
+[WorkerPool] http://127.0.0.1:8100 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8102 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8103 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[WorkerPool] http://127.0.0.1:8101 ready: model=Qwen/Qwen2.5-7B-Instruct budget=5.7 GB
+[Coordinator] 4 workers, model=Qwen/Qwen2.5-7B-Instruct, policy=lmetric, records=/__modal/volumes/vo-7hGjpVtYycANzICxhOqj3X/20261110-120255/n4/lmetric/fever/rep_3/requests.jsonl
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51146 - "GET /v1/semantic/healthz HTTP/1.1" 200 OK
+[1] PIPELINE
+  (1) STAGE stage_id=1 behavior=TUPLE_INDEPENDENT ops=['SemFilter', 'SemMap'] fanout=None
+[2] BLOCKING SemAgg
+[sched] 17:06:10 start task=100 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   0.0/22.6      1   499
+[sched] 17:06:11 finish task=100 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   4.5/22.6    499     0
+[sched] 17:06:12 finish task=263 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   3.8/22.6    421     0
+[sched] 17:06:14 finish task=420 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   2.8/22.6    306     0
+[sched] 17:06:15 finish task=211 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   2.2/22.6    247     0
+[sched] 17:06:16 finish task=368 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   0.3/22.6     30     0
+[sem-map] retry-trigger stage=1 position=1 request_id=chatcmpl-bcd6099be50c6f88 pin_req_id=None from_max_tokens=69 to_max_tokens=1024 input_tokens=69
+[sched] 17:06:20 finish task=847 stage=1
+stage  worker   used/cap GB inflt  wait
+    1       -   0.0/22.6      0     0
+[blocking-operator] start operator=SemAgg position=2 input_tuples=248
+[blocking-operator] done operator=SemAgg position=2 input_tuples=248 output_tuples=1 elapsed_seconds=11.627
+len(out)1
+[QueryProcessor] QUERY_KV_STATS {"decode_time_seconds": 692.5179459750002, "decode_tokens": 8822, "elapsed_seconds": 21.62742318399998, "inference_time_seconds": 994.1409495019977, "kv_blocks_evicted": 0, "kv_eviction_metric_available": false, "llm_work_metrics_available": true, "preemptions": 0, "prefill_time_seconds": 301.62300352700106, "prefill_tokens_computed": 116131, "prefix_hit_fraction": 0.2386400141610558, "prefix_tokens_computed_on_miss": 116131, "prefix_tokens_queried": 152531, "prefix_tokens_reused": 36400, "prompt_tokens": 152531, "query_id": "query-86885b3b02bc4474a52706ae04243f88", "scope": "process_delta"}
+INFO:     127.0.0.1:52197 - "POST /v1/semantic/query HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1535]
